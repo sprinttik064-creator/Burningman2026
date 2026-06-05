@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>&#128293; Burning Man 2026</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128293;</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0d0f;--sur:#16161a;--sur2:#1e1e24;--brd:#2a2a35;--acc:#ff4d1c;--acc2:#ff8c00;--grn:#22c55e;--red:#ef4444;--txt:#e8e8f0;--mut:#7070a0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:"DM Sans",sans-serif;font-size:14px;min-height:100vh}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:24px;padding:24px}
+.login-box{background:var(--sur);border:1px solid var(--brd);border-radius:16px;padding:36px 32px;width:100%;max-width:400px;text-align:center}
+.login-fire{font-size:52px;margin-bottom:8px}
+.login-title{font-family:"Bebas Neue",sans-serif;font-size:36px;background:linear-gradient(90deg,#ff4d1c,#ff8c00,#ffd700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px}
+.login-sub{color:var(--mut);font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:28px}
+.login-input{width:100%;background:var(--bg);border:1px solid var(--brd);border-radius:10px;color:var(--txt);font-family:"DM Sans",sans-serif;font-size:16px;padding:13px 16px;outline:none;transition:border-color .2s;text-align:center;margin-bottom:14px}
+.login-input:focus{border-color:var(--acc)}
+.login-btn{width:100%;padding:13px;border-radius:10px;border:none;background:var(--acc);color:#fff;font-family:"DM Sans",sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .2s;letter-spacing:.5px}
+.login-btn:hover{opacity:.85}
+.login-err{color:var(--red);font-size:12px;margin-top:8px;min-height:18px}
+.login-members{margin-top:20px;padding-top:20px;border-top:1px solid var(--brd)}
+.login-members-title{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.member-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{padding:4px 12px;border-radius:20px;background:var(--sur2);border:1px solid var(--brd);font-size:12px;color:var(--txt);cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--acc);color:var(--acc)}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#1a0a00,#0d0d0f);border-bottom:1px solid var(--brd);padding:20px 32px 0;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.hdr-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.subtitle{color:var(--mut);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:2px}
+h1{font-family:"Bebas Neue",sans-serif;font-size:clamp(28px,4vw,48px);letter-spacing:2px;line-height:1;background:linear-gradient(90deg,#ff4d1c,#ff8c00,#ffd700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.user-badge{display:flex;align-items:center;gap:8px;background:var(--sur2);border:1px solid var(--brd);border-radius:10px;padding:8px 14px;flex-shrink:0;margin-top:4px}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;flex-shrink:0}
+.user-name{font-size:13px;font-weight:500}
+.user-switch{font-size:11px;color:var(--mut);cursor:pointer;text-decoration:underline}
+.user-switch:hover{color:var(--acc)}
+.tabs{display:flex;margin-top:14px;border-bottom:1px solid var(--brd)}
+.tab{flex:1;text-align:center;padding:10px;border:none;border-bottom:2px solid transparent;background:transparent;color:var(--mut);font-family:"DM Sans",sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s}
+.tab:hover{color:var(--txt)} .tab.active{color:var(--acc);border-bottom-color:var(--acc)}
+
+/* STATS */
+.stats-bar{display:flex;gap:12px;padding:8px 32px;background:var(--sur);border-bottom:1px solid var(--brd);flex-wrap:wrap;align-items:center;overflow-x:auto}
+.stat{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut);flex-shrink:0}
+.stat strong{color:var(--txt);font-size:13px}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.d-tot{background:var(--acc2)} .d-need{background:var(--grn)} .d-skip{background:var(--red)} .d-open{background:var(--mut)}
+.reset-btn{margin-left:auto;padding:5px 14px;border-radius:20px;border:1px solid var(--brd);background:transparent;color:var(--mut);font-family:"DM Sans",sans-serif;font-size:12px;cursor:pointer;transition:all .2s;flex-shrink:0}
+.reset-btn:hover{border-color:var(--acc);color:var(--acc)}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--grn);flex-shrink:0;transition:background .3s}
+.sync-dot.syncing{background:var(--acc2)} .sync-dot.error{background:var(--red)}
+
+/* TEAM PANEL */
+.team-bar{display:flex;gap:8px;padding:8px 32px;background:var(--bg);border-bottom:1px solid var(--brd);flex-wrap:wrap;overflow-x:auto;align-items:center}
+.team-label{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;flex-shrink:0}
+.team-chip{padding:4px 12px;border-radius:20px;background:var(--sur2);border:1px solid var(--brd);font-size:11px;color:var(--txt);flex-shrink:0;display:flex;align-items:center;gap:5px}
+.team-chip .dot{width:6px;height:6px}
+
+/* CONTENT */
+.content{padding:20px 32px;max-width:1100px}
+.panel{display:none} .panel.active{display:block}
+
+/* TOOLBAR */
+.toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.search-wrap{position:relative;flex:1;min-width:200px}
+.search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none}
+input[type=search]{width:100%;background:var(--sur);border:1px solid var(--brd);border-radius:8px;color:var(--txt);font-family:"DM Sans",sans-serif;font-size:13px;padding:9px 12px 9px 34px;outline:none;transition:border-color .2s}
+input[type=search]:focus{border-color:var(--acc)}
+.filter-btns{display:flex;gap:6px;flex-wrap:wrap}
+.filter-btn{padding:6px 12px;border-radius:20px;border:1px solid var(--brd);background:transparent;color:var(--mut);font-family:"DM Sans",sans-serif;font-size:12px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.filter-btn:hover{border-color:var(--acc2);color:var(--txt)}
+.filter-btn.active{background:var(--acc);border-color:var(--acc);color:#fff}
+.filter-btn.fn.active{background:var(--grn);border-color:var(--grn)}
+.filter-btn.fs.active{background:var(--red);border-color:var(--red)}
+
+/* CATEGORY */
+.category{margin-bottom:8px;border-radius:10px;overflow:hidden;border:1px solid var(--brd)}
+.cat-hdr{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--sur2);cursor:pointer;user-select:none;transition:background .15s}
+.cat-hdr:hover{background:#22222c}
+.cat-name{font-family:"Bebas Neue",sans-serif;font-size:17px;letter-spacing:1px;flex:1}
+.cat-count{font-size:11px;color:var(--mut);background:var(--brd);padding:2px 8px;border-radius:10px}
+.cat-prog{width:80px;height:4px;background:var(--brd);border-radius:2px;overflow:hidden}
+.cat-prog-bar{height:100%;background:linear-gradient(90deg,var(--grn),var(--acc2));transition:width .3s}
+.chevron{color:var(--mut);transition:transform .2s;flex-shrink:0}
+.cat-collapsed .chevron{transform:rotate(-90deg)}
+.cat-collapsed .cat-body{display:none}
+
+/* ITEM ROW */
+.item-row{border-top:1px solid var(--brd);background:var(--sur);transition:background .15s,opacity .2s}
+.item-row:hover{background:#1a1a22}
+.item-row.hidden{display:none}
+.item-row.s-need{background:#0a1f0d}
+.item-row.s-skip{background:#1f0d0d;opacity:.6}
+.item-main{display:grid;grid-template-columns:1fr auto auto auto;gap:8px 10px;padding:10px 16px;align-items:center}
+.item-name{font-size:13px;line-height:1.4}
+.item-qty{font-size:11px;color:var(--mut);white-space:nowrap;background:var(--sur2);padding:2px 8px;border-radius:10px}
+.pbadge{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.pCritical{background:#3b0d0d;color:#ff6b6b} .pImportant{background:#2b1a00;color:#ffa040} .pOptional{background:#0d2b12;color:#5ec97a}
+.abtn{display:flex;gap:5px;flex-shrink:0;align-items:center}
+.bn,.bs{padding:5px 11px;border-radius:6px;border:1px solid var(--brd);font-family:"DM Sans",sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;background:transparent;color:var(--mut)}
+.bn:hover{border-color:var(--grn);color:var(--grn)} .bs:hover{border-color:var(--red);color:var(--red)}
+.bn.on{background:var(--grn);border-color:var(--grn);color:#fff}
+.bs.on{background:var(--red);border-color:var(--red);color:#fff}
+
+/* TEAM VOTES bar under item */
+.item-votes{display:flex;gap:4px;padding:4px 16px 8px;flex-wrap:wrap;min-height:0}
+.vote-chip{font-size:10px;padding:2px 8px;border-radius:10px;display:flex;align-items:center;gap:4px}
+.vote-chip.need{background:#0d2b12;color:var(--grn)}
+.vote-chip.skip{background:#2b0d0d;color:var(--red)}
+
+/* TOP 50 */
+.top50-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.card{background:var(--sur);border:1px solid var(--brd);border-radius:10px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start;transition:all .2s}
+.card:hover{border-color:var(--acc2);transform:translateY(-1px)}
+.card.s-need{border-color:var(--grn);background:#0a1f0d}
+.card.s-skip{border-color:var(--red);background:#1f0d0d;opacity:.5}
+.card.hidden{display:none}
+.card-num{font-family:"Bebas Neue",sans-serif;font-size:28px;line-height:1;flex-shrink:0;width:36px;text-align:center}
+.n1{color:var(--acc)} .n2{color:var(--acc2)} .n3{color:#ffd700}
+.card-body{flex:1;min-width:0}
+.card-item{font-size:13px;font-weight:500;line-height:1.4;margin-bottom:3px}
+.card-cat{font-size:10px;color:var(--mut);margin-bottom:3px}
+.card-why{font-size:11px;color:#9090b0;font-style:italic;line-height:1.4}
+.card-acts{display:flex;gap:5px;margin-top:9px;align-items:center;flex-wrap:wrap}
+.card-acts .bn,.card-acts .bs{font-size:10px;padding:4px 10px}
+.card-votes{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+
+/* LOG */
+#log-panel{padding:16px 32px}
+.log-box{background:var(--sur);border:1px solid var(--brd);border-radius:10px;padding:16px;font-family:monospace;font-size:11px;color:#9090b0;max-height:500px;overflow-y:auto;white-space:pre-wrap;word-break:break-all}
+
+::-webkit-scrollbar{width:6px} ::-webkit-scrollbar-track{background:var(--bg)} ::-webkit-scrollbar-thumb{background:var(--brd);border-radius:3px}
+
+@media(max-width:640px){
+  header{padding:14px 16px 0}
+  h1{font-size:28px}
+  .hdr-top{flex-direction:column;gap:8px}
+  .user-badge{align-self:flex-start}
+  .stats-bar,.team-bar{padding:8px 16px}
+  .content{padding:12px 10px}
+  #log-panel{padding:12px 10px}
+  .toolbar{flex-direction:column;gap:8px}
+  .search-wrap{min-width:unset}
+  input[type=search]{font-size:16px}
+  .item-main{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:6px 8px;padding:12px}
+  .item-name{grid-column:1/-1;grid-row:1}
+  .item-qty{grid-column:1;grid-row:2}
+  .pbadge{grid-column:2;grid-row:2;text-align:right}
+  .abtn{grid-column:1/-1;grid-row:3;gap:8px}
+  .bn,.bs{flex:1;min-height:44px;font-size:13px;padding:10px 8px;text-align:center;border-radius:8px}
+  .item-votes{padding:0 12px 10px}
+  .top50-grid{grid-template-columns:1fr;gap:8px}
+  .card{padding:12px}
+  .cat-prog{width:50px}
+  .card-num{font-size:22px;width:28px}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-fire">&#128293;</div>
+    <div class="login-title">Burning Man 2026</div>
+    <div class="login-sub">Team Checklist &bull; Black Rock City</div>
+    <input class="login-input" id="login-input" type="text" placeholder="Enter your name..." maxlength="40" autocomplete="off">
+    <button class="login-btn" onclick="doLogin()">&#9654; Let&#39;s go</button>
+    <div class="login-err" id="login-err"></div>
+    <div class="login-members" id="login-members" style="display:none">
+      <div class="login-members-title">&#128101; Already joined</div>
+      <div class="member-chips" id="member-chips"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+<header>
+  <div class="hdr-top">
+    <div>
+      <div class="subtitle">Black Rock City &bull; August&#8211;September</div>
+      <h1>&#128293; Burning Man 2026</h1>
+    </div>
+    <div class="user-badge">
+      <div class="user-avatar" id="uAvatar">?</div>
+      <div>
+        <div class="user-name" id="uName">-</div>
+        <div class="user-switch" onclick="switchUser()">switch user</div>
+      </div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('checklist',this)">&#128203; Checklist</button>
+    <button class="tab" onclick="showTab('top50',this)">&#127942; Top 50</button>
+    <button class="tab" onclick="showTab('log',this)">&#128196; Log</button>
+  </div>
+</header>
+
+<div class="stats-bar">
+  <div class="stat"><span class="dot d-tot"></span>Total: <strong id="sTotal">-</strong></div>
+  <div class="stat"><span class="dot d-need"></span>My Need: <strong id="sNeed">0</strong></div>
+  <div class="stat"><span class="dot d-skip"></span>My Skip: <strong id="sSkip">0</strong></div>
+  <div class="stat"><span class="dot d-open"></span>Open: <strong id="sOpen">-</strong></div>
+  <div class="stat"><span class="sync-dot" id="syncDot"></span><span id="syncTxt">live</span></div>
+  <button class="reset-btn" onclick="resetMine()">&#8635; Reset mine</button>
+</div>
+
+<div class="team-bar" id="team-bar">
+  <span class="team-label">&#128101; Team:</span>
+</div>
+
+<div class="content">
+  <div class="panel active" id="panel-checklist">
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="search" id="q-cl" placeholder="Search items..." oninput="filterCL()">
+      </div>
+      <div class="filter-btns">
+        <button class="filter-btn active" data-f="all" onclick="setF(this,'cl')">All</button>
+        <button class="filter-btn" data-f="Critical" onclick="setF(this,'cl')">&#128308; Critical</button>
+        <button class="filter-btn" data-f="Important" onclick="setF(this,'cl')">&#128993; Important</button>
+        <button class="filter-btn fn" data-f="need" onclick="setF(this,'cl')">&#10003; My Need</button>
+        <button class="filter-btn fs" data-f="skip" onclick="setF(this,'cl')">&#10007; My Skip</button>
+        <button class="filter-btn" data-f="open" onclick="setF(this,'cl')">&#9634; Open</button>
+      </div>
+    </div>
+    <div id="cl-cont"></div>
+  </div>
+
+  <div class="panel" id="panel-top50">
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="search" id="q-t50" placeholder="Search top 50..." oninput="filterT50()">
+      </div>
+      <div class="filter-btns">
+        <button class="filter-btn active" data-f="all" onclick="setF(this,'t50')">All</button>
+        <button class="filter-btn fn" data-f="need" onclick="setF(this,'t50')">&#10003; My Need</button>
+        <button class="filter-btn fs" data-f="skip" onclick="setF(this,'t50')">&#10007; My Skip</button>
+        <button class="filter-btn" data-f="open" onclick="setF(this,'t50')">&#9634; Open</button>
+      </div>
+    </div>
+    <div class="top50-grid" id="t50-cont"></div>
+  </div>
+</div>
+
+<div id="log-panel" style="display:none">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <strong style="font-size:14px">&#128196; Activity Log</strong>
+    <button class="reset-btn" onclick="loadLog()">&#8635; Refresh</button>
+  </div>
+  <div class="log-box" id="log-box">Loading...</div>
+</div>
+
+</div><!-- #app -->
+
+<script>
+var CATS = [{"name": "🏕️  Shelter & Camp (RV)", "items": [{"item": "Shade structure / tarp 3×3m or larger (for outside the RV)", "qty": "1", "priority": "Critical"}, {"item": "Extra tent stakes / rebar for shade structure", "qty": "20+", "priority": "Critical"}, {"item": "Camp chair", "qty": "2", "priority": "Important"}, {"item": "Folding table (for outside)", "qty": "1", "priority": "Important"}, {"item": "Ground cover / dust mat at RV entrance", "qty": "1", "priority": "Critical"}, {"item": "Foot wash basin (water + vinegar at RV door)", "qty": "1", "priority": "Critical"}, {"item": "White vinegar (neutralises alkali playa dust — skin, feet, RV cleaning)", "qty": "3 L", "priority": "Critical"}, {"item": "Temporary floor covering inside RV (paper / plastic runner)", "qty": "1 roll", "priority": "Important"}, {"item": "Washable furniture covers / plastic sheets inside RV", "qty": "set", "priority": "Important"}, {"item": "Zip ties & extra bungee cords", "qty": "100+", "priority": "Important"}, {"item": "HEPA air purifier for inside RV", "qty": "1", "priority": "Important"}, {"item": "Small handheld vacuum for RV interior", "qty": "1", "priority": "Important"}, {"item": "Microfiber cloths for dust wipe-down", "qty": "10+", "priority": "Important"}, {"item": "Cash for grey/black tank pump-out ($50–60 on playa)", "qty": "$100", "priority": "Critical"}, {"item": "Probiotic black tank solution", "qty": "supply", "priority": "Important"}, {"item": "Weatherstrip tape / wide painter&#39;s tape (seal RV vents & seams)", "qty": "4 rolls", "priority": "Critical"}, {"item": "Awning: DO NOT open on playa (high wind hazard)", "qty": "⚠️ note", "priority": "Critical"}]}, {"name": "🌪️  Dust Protection", "items": [{"item": "N95 / P100 respirator masks", "qty": "5+", "priority": "Critical"}, {"item": "Sealed goggles (no gaps!)", "qty": "2", "priority": "Critical"}, {"item": "Bandana / balaclava", "qty": "3", "priority": "Critical"}, {"item": "Dust covers for bags & luggage", "qty": "2", "priority": "Critical"}, {"item": "Ziploc bags (various sizes)", "qty": "50+", "priority": "Critical"}, {"item": "Airtight containers for food", "qty": "5+", "priority": "Important"}, {"item": "Wide duct tape (general sealing)", "qty": "3 rolls", "priority": "Important"}, {"item": "Saline / chamomile nasal spray (non-medicated, for daily moisture & care)", "qty": "2", "priority": "Important"}, {"item": "Dust covers for electronics", "qty": "set", "priority": "Important"}]}, {"name": "👗  Clothing & Costumes", "items": [{"item": "Costumes / outfits (one per day!)", "qty": "7+ looks", "priority": "Critical"}, {"item": "Warm jacket / down puffer (cold nights!)", "qty": "1", "priority": "Critical"}, {"item": "Inner coat carrying straps (sewn inside coat to carry hands-free)", "qty": "1 set", "priority": "Important"}, {"item": "Thermal underwear base layer", "qty": "2 sets", "priority": "Critical"}, {"item": "Shorts & light pants for daytime", "qty": "5+", "priority": "Important"}, {"item": "Closed-toe shoes (playa dust!)", "qty": "2 pairs", "priority": "Critical"}, {"item": "Playa boots / sturdy footwear", "qty": "1 pair", "priority": "Critical"}, {"item": "Socks (lots — wear ALWAYS to prevent playa foot!)", "qty": "14+ pairs", "priority": "Critical"}, {"item": "Underwear", "qty": "10+", "priority": "Critical"}, {"item": "Swimsuit / bikini", "qty": "2", "priority": "Important"}, {"item": "Sun hat / wide-brim hat", "qty": "2", "priority": "Critical"}, {"item": "LED / EL-wire glowing accessories", "qty": "set", "priority": "Important"}, {"item": "Fur coat / cape (for cold nights)", "qty": "1", "priority": "Important"}, {"item": "Gloves", "qty": "1 pair", "priority": "Important"}, {"item": "Reflective / mirror outfits", "qty": "few", "priority": "Important"}, {"item": "Post-playa clean outfit (sealed in ziploc for journey home)", "qty": "1", "priority": "Important"}]}, {"name": "💧  Water & Food", "items": [{"item": "WATER — 1.5 gallons/person/day minimum (≈6L)", "qty": "100+ L total", "priority": "Critical"}, {"item": "Large water containers (40+ L each)", "qty": "2", "priority": "Critical"}, {"item": "Reusable water bottle", "qty": "2", "priority": "Critical"}, {"item": "CamelBak / hydration pack (for biking)", "qty": "1", "priority": "Critical"}, {"item": "Insulated travel mug (hot drinks on the go)", "qty": "1", "priority": "Important"}, {"item": "Food for 9 days + buffer (non-perishable focus!)", "qty": "11 days", "priority": "Critical"}, {"item": "Dehydrated / freeze-dried meals (just add water)", "qty": "10+ meals", "priority": "Important"}, {"item": "Ramen, canned soups, shelf-stable food", "qty": "supply", "priority": "Important"}, {"item": "Camp stove + gas canisters (for outside cooking)", "qty": "1 + 3", "priority": "Important"}, {"item": "Pot & pan set", "qty": "set", "priority": "Important"}, {"item": "Reusable dishes, cups & cutlery", "qty": "set", "priority": "Critical"}, {"item": "Cooler / ice chest", "qty": "1", "priority": "Important"}, {"item": "Cash for ice (only thing you buy on playa!)", "qty": "$50", "priority": "Critical"}, {"item": "Nuts, bars, trail mix, jerky, crackers", "qty": "supply", "priority": "Critical"}, {"item": "Electrolyte powder / Gatorade packets", "qty": "30+ packets", "priority": "Critical"}, {"item": "Coffee / tea / energy drinks", "qty": "supply", "priority": "Important"}, {"item": "Alcohol (sealed containers)", "qty": "optional", "priority": "Optional"}, {"item": "Lighters", "qty": "5+", "priority": "Important"}, {"item": "Camp kitchen cleaning supplies", "qty": "set", "priority": "Important"}]}, {"name": "🏥  Health & Safety", "items": [{"item": "First aid kit (comprehensive)", "qty": "1 set", "priority": "Critical"}, {"item": "Sunscreen SPF 50+", "qty": "5+ tubes", "priority": "Critical"}, {"item": "Wet wipes / body wipes (your shower!)", "qty": "20+ packs", "priority": "Critical"}, {"item": "Dry shampoo", "qty": "3", "priority": "Important"}, {"item": "Toilet paper", "qty": "10 rolls", "priority": "Critical"}, {"item": "After-sun lotion / aloe vera", "qty": "2 tubes", "priority": "Important"}, {"item": "Rich foot moisturiser + socks to sleep in (prevent playa foot)", "qty": "1 set", "priority": "Critical"}, {"item": "Personal prescription medications (extra supply!)", "qty": "2 weeks", "priority": "Critical"}, {"item": "Antihistamines", "qty": "1 pack", "priority": "Important"}, {"item": "Painkillers (ibuprofen / paracetamol)", "qty": "2 packs", "priority": "Important"}, {"item": "Anti-diarrheal medication", "qty": "1 pack", "priority": "Important"}, {"item": "Blister plasters / moleskin", "qty": "several", "priority": "Important"}, {"item": "Earplugs (the playa never sleeps!)", "qty": "10+ pairs", "priority": "Critical"}, {"item": "Skin barrier cream / heavy moisturiser", "qty": "set", "priority": "Important"}, {"item": "Spare contact lenses / glasses (dust destroys lenses!)", "qty": "supply", "priority": "Critical"}, {"item": "Hand sanitiser", "qty": "5 bottles", "priority": "Critical"}, {"item": "Neti pot / saline eye drops (for sinuses & eyes after whiteouts)", "qty": "1 set", "priority": "Important"}, {"item": "Dr. Scholl&#39;s insoles (long days on your feet)", "qty": "1 pair", "priority": "Important"}]}, {"name": "🔧  Tools & Gear", "items": [{"item": "Headlamp (powerful)", "qty": "2", "priority": "Critical"}, {"item": "Spare batteries / rechargeable packs", "qty": "lots", "priority": "Critical"}, {"item": "Powerbank (20,000mAh+)", "qty": "2", "priority": "Critical"}, {"item": "Solar charging panel (RV battery backup)", "qty": "1", "priority": "Important"}, {"item": "Charging cables for all devices", "qty": "set", "priority": "Critical"}, {"item": "Multi-tool / Leatherman", "qty": "1", "priority": "Important"}, {"item": "Duct tape & zip ties (fix anything!)", "qty": "several", "priority": "Important"}, {"item": "Rubber mallet / sledgehammer (for shade structure stakes)", "qty": "1", "priority": "Critical"}, {"item": "Work gloves", "qty": "1 pair", "priority": "Important"}, {"item": "Trash bags (MOOP — pack everything out!)", "qty": "20+", "priority": "Critical"}, {"item": "Portable ashtray if you smoke (mint tin with lid)", "qty": "1", "priority": "Important"}, {"item": "Thermos flask (overnight storage of hot drinks)", "qty": "1", "priority": "Important"}]}, {"name": "🚴  Bikes & Getting Around", "items": [{"item": "Bicycle (essential — BRC is 3km across!)", "qty": "1 per person", "priority": "Critical"}, {"item": "Bike lock", "qty": "1", "priority": "Important"}, {"item": "Bike lights & LED decoration (MANDATORY at night)", "qty": "set", "priority": "Critical"}, {"item": "Bike pump + spare inner tubes", "qty": "set", "priority": "Important"}, {"item": "Bike cargo trailer / wagon attachable to bicycle", "qty": "1", "priority": "Important"}, {"item": "BRC offline map (ePlaya app — download before leaving!)", "qty": "downloaded", "priority": "Critical"}, {"item": "Printed BRC map (backup)", "qty": "2 copies", "priority": "Important"}, {"item": "Walkie-talkies (no cell service on playa!)", "qty": "2", "priority": "Critical"}]}, {"name": "🎉  Playa & Parties", "items": [{"item": "Camp flag / tall marker (find your RV in the dark!)", "qty": "1", "priority": "Critical"}, {"item": "Dustproof Bluetooth speaker", "qty": "1", "priority": "Optional"}, {"item": "Dust-sealed camera", "qty": "1", "priority": "Optional"}, {"item": "Body glitter, face paint, accessories", "qty": "lots", "priority": "Important"}, {"item": "Personal flask / drinking vessel", "qty": "1", "priority": "Important"}, {"item": "Biodegradable soap & shampoo", "qty": "set", "priority": "Critical"}, {"item": "Towels", "qty": "3", "priority": "Important"}, {"item": "Wristwatch (no phone service = need a watch!)", "qty": "1", "priority": "Important"}, {"item": "Small rollable backpack / flashpack (for night adventures)", "qty": "1", "priority": "Important"}]}, {"name": "🎨  Gifting & Participation", "items": [{"item": "Gifts for giving (gifting culture — bring ~100 items)", "qty": "100+", "priority": "Important"}, {"item": "Business cards / contact cards for new friends", "qty": "50", "priority": "Optional"}, {"item": "Camp decorations", "qty": "set", "priority": "Optional"}, {"item": "Musical instruments", "qty": "optional", "priority": "Optional"}]}, {"name": "📱  Tech & Documents", "items": [{"item": "Burning Man TICKET", "qty": "1", "priority": "Critical"}, {"item": "Vehicle Pass for RV (separate from ticket!)", "qty": "1", "priority": "Critical"}, {"item": "Passport / government ID", "qty": "1", "priority": "Critical"}, {"item": "Driver&#39;s licence", "qty": "1", "priority": "Critical"}, {"item": "Insurance documents (printed)", "qty": "1", "priority": "Critical"}, {"item": "Phone + backup phone", "qty": "2", "priority": "Important"}, {"item": "Walkie-talkies", "qty": "2", "priority": "Critical"}, {"item": "Emergency contacts (printed)", "qty": "1", "priority": "Critical"}, {"item": "Backup hard drive for photos", "qty": "1", "priority": "Optional"}]}, {"name": "✅  Burning Man Essentials", "items": [{"item": "Know the 10 Principles of Burning Man", "qty": "study", "priority": "Critical"}, {"item": "MOOP plan — Leave No Trace (glitter, sequins, feathers BANNED)", "qty": "prepare", "priority": "Critical"}, {"item": "Camp registration / placement confirmed", "qty": "confirm", "priority": "Critical"}, {"item": "Gate & arrival info saved offline", "qty": "save", "priority": "Critical"}, {"item": "Early arrival pass (if applicable)", "qty": "1", "priority": "Important"}, {"item": "Survival Guide BRC (read before going!)", "qty": "read", "priority": "Critical"}, {"item": "Africa Burn learnings reviewed", "qty": "review", "priority": "Important"}, {"item": "2023 lesson: mud can trap you for days — always have 3 days extra food/water", "qty": "⚠️ note", "priority": "Critical"}]}];
+var T50  = [{"num": 1, "item": "WATER (1.5 gal/person/day — bring ALL of it)", "cat": "💧 Water", "why": "Nothing is sold on playa except ice & coffee"}, {"num": 2, "item": "Burning Man TICKET + RV Vehicle Pass", "cat": "📱 Documents", "why": "No ticket = no entry, no exceptions"}, {"num": 3, "item": "N95 / P100 respirator masks", "cat": "🌪️ Dust", "why": "Whiteouts can last hours; alkali dust damages lungs"}, {"num": 4, "item": "Sealed goggles (no gap)", "cat": "🌪️ Dust", "why": "Dust storms are blinding — regular glasses don&#39;t seal"}, {"num": 5, "item": "Bicycle with mandatory LED lights", "cat": "🚴 Transport", "why": "BRC is 3km wide; you cannot get around without one"}, {"num": 6, "item": "Walkie-talkies", "cat": "📱 Tech", "why": "Zero cell service on playa — your only comms"}, {"num": 7, "item": "Offline BRC map (ePlaya app)", "cat": "📱 Tech", "why": "No internet on playa; know where you&#39;re going"}, {"num": 8, "item": "Headlamp (powerful) + spare batteries", "cat": "🔧 Tools", "why": "Pitch dark at night; essential for bike riding & camp"}, {"num": 9, "item": "Warm jacket / down puffer", "cat": "👗 Clothing", "why": "Nights drop to -5°C — hypothermia risk is real"}, {"num": 10, "item": "Closed-toe shoes + lots of socks", "cat": "👗 Clothing", "why": "Playa foot (alkali chemical burn) if you go barefoot"}, {"num": 11, "item": "White vinegar (3L+)", "cat": "🏕️ RV/Camp", "why": "Neutralises alkali dust on skin, feet & RV surfaces"}, {"num": 12, "item": "Foot wash basin at RV entrance", "cat": "🏕️ RV/Camp", "why": "Stops dust entering the RV; daily vinegar foot soak"}, {"num": 13, "item": "Sunscreen SPF 50+ (lots)", "cat": "🏥 Health", "why": "Desert sun at altitude — burns in 20 mins"}, {"num": 14, "item": "Electrolyte packets (30+)", "cat": "💧 Water", "why": "Sweating constantly; water alone isn&#39;t enough"}, {"num": 15, "item": "Wet wipes / body wipes (20+ packs)", "cat": "🏥 Health", "why": "Your primary &#39;shower&#39; for the whole week"}, {"num": 16, "item": "Rich foot moisturiser + socks to sleep in", "cat": "🏥 Health", "why": "Prevent and treat playa foot every night"}, {"num": 17, "item": "Earplugs (10+ pairs)", "cat": "🏥 Health", "why": "Music plays 24/7; sleep is impossible without them"}, {"num": 18, "item": "Saline / chamomile nasal spray", "cat": "🌪️ Dust", "why": "Constant dust dries out nasal passages — use daily"}, {"num": 19, "item": "Hand sanitiser", "cat": "🏥 Health", "why": "No running water at portapotties"}, {"num": 20, "item": "First aid kit", "cat": "🏥 Health", "why": "Nearest hospital is 100+ miles away"}, {"num": 21, "item": "Wide painter&#39;s tape / weatherstrip (seal RV vents & seams)", "cat": "🏕️ RV", "why": "Stops playa dust infiltrating every crevice"}, {"num": 22, "item": "Ziploc bags (50+)", "cat": "🌪️ Dust", "why": "Only dust-proof storage for electronics, food, clothes"}, {"num": 23, "item": "Trash bags (MOOP — pack everything out)", "cat": "🔧 Tools", "why": "BLM permit depends on Leave No Trace compliance"}, {"num": 24, "item": "CamelBak / hydration pack", "cat": "💧 Water", "why": "Hands-free hydration while biking all day"}, {"num": 25, "item": "Shade structure for outside RV", "cat": "🏕️ Camp", "why": "RV metal roof = oven. You need outside shade"}, {"num": 26, "item": "7+ costumes / outfits (one per day)", "cat": "👗 Clothing", "why": "Radical self-expression is the whole point"}, {"num": 27, "item": "Fur coat / warm cape", "cat": "👗 Clothing", "why": "Nights are freezing — this is your most-used item"}, {"num": 28, "item": "LED / EL-wire accessories", "cat": "👗 Clothing", "why": "Visibility rule: you MUST be lit at night on playa"}, {"num": 29, "item": "Camp flag / tall marker", "cat": "🎉 Playa", "why": "Find your RV in a sea of identical RVs at 3am"}, {"num": 30, "item": "Inner coat carrying straps", "cat": "👗 Clothing", "why": "Hands-free coat carry when temps swing 40°C in a day"}, {"num": 31, "item": "Dehydrated / freeze-dried meals", "cat": "💧 Food", "why": "2023 mud trapped people for 3 days — always have backup"}, {"num": 32, "item": "Lighters (5+)", "cat": "💧 Food", "why": "Cooking, lighting candles, gifting — they disappear fast"}, {"num": 33, "item": "Insulated travel mug", "cat": "💧 Food", "why": "Coffee & tea everywhere; keep drinks hot/cold"}, {"num": 34, "item": "Powerbank 20,000mAh+ (x2)", "cat": "🔧 Tools", "why": "Charge lights, phone, walkie-talkies all week"}, {"num": 35, "item": "Solar charging panel", "cat": "🔧 Tools", "why": "RV battery backup; charges everything off-grid"}, {"num": 36, "item": "Rubber mallet / sledgehammer", "cat": "🔧 Tools", "why": "Shade structure stakes must be hammered deep"}, {"num": 37, "item": "Multi-tool / Leatherman", "cat": "🔧 Tools", "why": "Fix bike, costume, camp gear — used every day"}, {"num": 38, "item": "Duct tape + zip ties", "cat": "🔧 Tools", "why": "The burner&#39;s universal repair kit"}, {"num": 39, "item": "Work gloves", "cat": "🔧 Tools", "why": "Building / striking camp in alkali dust is harsh on hands"}, {"num": 40, "item": "Cash ($150+ in small bills)", "cat": "🎉 Playa", "why": "Ice ($10/bag), coffee, tank pump-out — cash only"}, {"num": 41, "item": "Gifts for giving (100+ items)", "cat": "🎨 Gifting", "why": "No money economy; gifting IS the social currency"}, {"num": 42, "item": "HEPA air purifier for RV", "cat": "🏕️ RV", "why": "Makes RV air breathable during whiteouts"}, {"num": 43, "item": "Small handheld vacuum", "cat": "🏕️ RV", "why": "Dust gets everywhere inside — daily clean is essential"}, {"num": 44, "item": "Microfiber cloths (10+)", "cat": "🏕️ RV", "why": "Dry-wipe before any wet clean to avoid mud smears"}, {"num": 45, "item": "Neti pot / saline eye drops", "cat": "🏥 Health", "why": "Clean sinuses & eyes after every big dust storm"}, {"num": 46, "item": "Bandana / balaclava (3)", "cat": "🌪️ Dust", "why": "Secondary dust barrier when mask isn&#39;t enough"}, {"num": 47, "item": "Wristwatch", "cat": "🎉 Playa", "why": "No phone = no clock; shows, sunrise raves have schedules"}, {"num": 48, "item": "Portable ashtray if you smoke", "cat": "🔧 Tools", "why": "Cigarette butts = MOOP; could get you banned next year"}, {"num": 49, "item": "Post-playa clean outfit (sealed in ziploc)", "cat": "👗 Clothing", "why": "Put on clean clothes at the gate for the drive home"}, {"num": 50, "item": "2023 emergency lesson: 3 extra days of food & water", "cat": "✅ Essential", "why": "Flash rain turned playa to mud; people were stranded"}];
+
+var uid = null, uname = null;
+var votes = {};
+var users = {};
+var AF = {cl:"all", t50:"all"};
+var POLL_MS = 8000;
+
+// ── AUTH ──────────────────────────────────────────────────────────────────────
+function initLogin(){
+  var stored = null;
+  try{ stored = JSON.parse(localStorage.getItem("bm2026_user")); }catch(e){}
+  if(stored && stored.uid && stored.name){
+    uid = stored.uid; uname = stored.name;
+    bootApp();
+    return;
+  }
+  loadMembers();
+  document.getElementById("login-input").addEventListener("keydown", function(e){ if(e.key==="Enter") doLogin(); });
+}
+
+function loadMembers(){
+  fetch("/api/users").then(function(r){return r.json();}).then(function(u){
+    users = u;
+    var names = Object.values(u);
+    var block = document.getElementById("login-members");
+    var chips = document.getElementById("member-chips");
+    if(names.length){
+      block.style.display = "";
+      chips.innerHTML = "";
+      names.forEach(function(n){
+        var c = document.createElement("div");
+        c.className = "chip";
+        c.textContent = n;
+        c.onclick = function(){ document.getElementById("login-input").value = n; doLogin(); };
+        chips.appendChild(c);
+      });
+    }
+  }).catch(function(){});
+}
+
+function doLogin(){
+  var name = document.getElementById("login-input").value.trim();
+  var err  = document.getElementById("login-err");
+  if(!name){ err.textContent = "Please enter your name"; return; }
+  err.textContent = "";
+  fetch("/api/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name})})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d.error){ err.textContent = d.error; return; }
+      uid = d.uid; uname = d.name;
+      localStorage.setItem("bm2026_user", JSON.stringify({uid:uid, name:uname}));
+      bootApp();
+    })
+    .catch(function(){ err.textContent = "Connection error"; });
+}
+
+function switchUser(){
+  uid = null; uname = null;
+  localStorage.removeItem("bm2026_user");
+  document.getElementById("app").style.display = "none";
+  document.getElementById("login-screen").style.display = "flex";
+  document.getElementById("login-input").value = "";
+  loadMembers();
+}
+
+function bootApp(){
+  document.getElementById("login-screen").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  document.getElementById("uName").textContent = uname;
+  document.getElementById("uAvatar").textContent = uname.charAt(0).toUpperCase();
+  renderCL();
+  renderT50();
+  pollData();
+}
+
+// ── DATA SYNC ─────────────────────────────────────────────────────────────────
+function setSyncState(s){
+  var dot = document.getElementById("syncDot");
+  var txt = document.getElementById("syncTxt");
+  dot.className = "sync-dot" + (s==="syncing"?" syncing":s==="error"?" error":"");
+  txt.textContent = s==="syncing"?"saving...":s==="error"?"offline":"live";
+}
+
+function pollData(){
+  Promise.all([
+    fetch("/api/votes").then(function(r){return r.json();}),
+    fetch("/api/users").then(function(r){return r.json();})
+  ]).then(function(results){
+    votes = results[0]; users = results[1];
+    setSyncState("ok");
+    applyAll();
+    renderTeamBar();
+  }).catch(function(){ setSyncState("error"); });
+  setTimeout(pollData, POLL_MS);
+}
+
+function sendVote(item, val){
+  setSyncState("syncing");
+  fetch("/api/vote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({uid:uid,item:item,val:val})})
+    .then(function(r){return r.json();})
+    .then(function(){ setSyncState("ok"); })
+    .catch(function(){ setSyncState("error"); });
+}
+
+// ── TOGGLE ────────────────────────────────────────────────────────────────────
+function toggle(item, val){
+  if(!votes[item]) votes[item] = {};
+  var cur = votes[item][uid] || "open";
+  var next = (cur===val) ? "open" : val;
+  if(next==="open"){ delete votes[item][uid]; if(!Object.keys(votes[item]).length) delete votes[item]; }
+  else { votes[item][uid] = next; }
+  sendVote(item, next);
+  applyItem(item);
+  filterCL(); filterT50();
+}
+
+function myVote(item){ return votes[item] && votes[item][uid] ? votes[item][uid] : "open"; }
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function renderCL(){
+  var cont = document.getElementById("cl-cont");
+  cont.innerHTML = "";
+  CATS.forEach(function(cat,ci){
+    var d = document.createElement("div");
+    d.className = "category"; d.id = "cat"+ci;
+    var chev = "<svg class=\"chevron\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" viewBox=\"0 0 24 24\"><polyline points=\"6 9 12 15 18 9\"/></svg>";
+    d.innerHTML = "<div class=\"cat-hdr\" onclick=\"toggleCat("+ci+")\">"
+      +"<span class=\"cat-name\">"+cat.name+"</span>"
+      +"<span class=\"cat-count\" id=\"cc"+ci+"\">"+cat.items.length+" items</span>"
+      +"<div class=\"cat-prog\"><div class=\"cat-prog-bar\" id=\"pb"+ci+"\" style=\"width:0%\"></div></div>"
+      +chev+"</div>"
+      +"<div class=\"cat-body\" id=\"cb"+ci+"\"></div>";
+    var body = d.querySelector("#cb"+ci);
+    cat.items.forEach(function(item,ii){
+      var key = "c"+ci+"_"+ii;
+      var r = document.createElement("div");
+      r.className = "item-row"; r.id = "r"+key; r.dataset.k = key; r.dataset.p = item.priority;
+      r.innerHTML = "<div class=\"item-main\">"
+        +"<span class=\"item-name\">"+item.item+"</span>"
+        +"<span class=\"item-qty\">"+item.qty+"</span>"
+        +"<span class=\"pbadge p"+item.priority+"\">"+item.priority+"</span>"
+        +"<div class=\"abtn\">"
+          +"<button class=\"bn\" id=\"bn"+key+"\" onclick=\"toggle('"+key+"','need')\">&#10003; Need</button>"
+          +"<button class=\"bs\" id=\"bs"+key+"\" onclick=\"toggle('"+key+"','skip')\">&#10007; Skip</button>"
+        +"</div></div>"
+        +"<div class=\"item-votes\" id=\"iv"+key+"\"></div>";
+      body.appendChild(r);
+    });
+    cont.appendChild(d);
+  });
+}
+
+function renderT50(){
+  var cont = document.getElementById("t50-cont");
+  cont.innerHTML = "";
+  T50.forEach(function(t){
+    var key = "t"+t.num;
+    var nc = t.num<=10?"n1":t.num<=25?"n2":"n3";
+    var c = document.createElement("div");
+    c.className = "card"; c.id = "card"+key; c.dataset.k = key;
+    c.innerHTML = "<div class=\"card-num "+nc+"\">"+t.num+"</div>"
+      +"<div class=\"card-body\">"
+        +"<div class=\"card-item\">"+t.item+"</div>"
+        +"<div class=\"card-cat\">"+t.cat+"</div>"
+        +"<div class=\"card-why\">"+t.why+"</div>"
+        +"<div class=\"card-acts\">"
+          +"<button class=\"bn\" id=\"bn"+key+"\" onclick=\"toggle('"+key+"','need')\">&#10003; Need</button>"
+          +"<button class=\"bs\" id=\"bs"+key+"\" onclick=\"toggle('"+key+"','skip')\">&#10007; Skip</button>"
+        +"</div>"
+        +"<div class=\"card-votes\" id=\"cv"+key+"\"></div>"
+      +"</div>";
+    cont.appendChild(c);
+  });
+}
+
+function renderTeamBar(){
+  var bar = document.getElementById("team-bar");
+  bar.innerHTML = "<span class=\"team-label\">&#128101; Team:</span>";
+  Object.keys(users).forEach(function(id){
+    var ch = document.createElement("div");
+    ch.className = "team-chip";
+    var col = id===uid ? "var(--acc)" : "var(--mut)";
+    ch.innerHTML = "<span class=\"dot\" style=\"background:"+col+"\"></span>" + users[id];
+    bar.appendChild(ch);
+  });
+}
+
+// ── APPLY ─────────────────────────────────────────────────────────────────────
+function applyItem(key){
+  var s = myVote(key);
+  var bn = document.getElementById("bn"+key);
+  var bs = document.getElementById("bs"+key);
+  if(bn) bn.classList.toggle("on", s==="need");
+  if(bs) bs.classList.toggle("on", s==="skip");
+  var row = document.getElementById("r"+key) || document.getElementById("card"+key);
+  if(row){ row.classList.remove("s-need","s-skip"); if(s==="need") row.classList.add("s-need"); if(s==="skip") row.classList.add("s-skip"); }
+  renderVoteChips(key);
+  catProgress();
+}
+
+function applyAll(){
+  var allKeys = [];
+  CATS.forEach(function(cat,ci){ cat.items.forEach(function(_,ii){ allKeys.push("c"+ci+"_"+ii); }); });
+  T50.forEach(function(t){ allKeys.push("t"+t.num); });
+  allKeys.forEach(applyItem);
+  stats();
+}
+
+function renderVoteChips(key){
+  var iv = document.getElementById("iv"+key) || document.getElementById("cv"+key);
+  if(!iv) return;
+  var vmap = votes[key] || {};
+  var html = "";
+  Object.keys(vmap).forEach(function(vid){
+    var n = users[vid] || "?";
+    var v = vmap[vid];
+    var icon = v==="need" ? "&#10003;" : "&#10007;";
+    html += "<span class=\"vote-chip "+v+"\">"+icon+" "+n+"</span>";
+  });
+  iv.innerHTML = html;
+}
+
+function catProgress(){
+  CATS.forEach(function(cat,ci){
+    var done=0;
+    cat.items.forEach(function(_,ii){ if(myVote("c"+ci+"_"+ii)!=="open") done++; });
+    var bar=document.getElementById("pb"+ci);
+    if(bar) bar.style.width=(cat.items.length?done/cat.items.length*100:0)+"%";
+  });
+}
+
+function stats(){
+  var need=0,skip=0;
+  CATS.forEach(function(cat,ci){ cat.items.forEach(function(_,ii){ var v=myVote("c"+ci+"_"+ii); if(v==="need") need++; else if(v==="skip") skip++; }); });
+  var total=CATS.reduce(function(s,c){return s+c.items.length;},0)+T50.length;
+  document.getElementById("sTotal").textContent=total;
+  document.getElementById("sNeed").textContent=need;
+  document.getElementById("sSkip").textContent=skip;
+  document.getElementById("sOpen").textContent=total-need-skip;
+}
+
+// ── FILTER ────────────────────────────────────────────────────────────────────
+function setF(btn,panel){
+  btn.closest(".filter-btns").querySelectorAll(".filter-btn").forEach(function(b){b.classList.remove("active");});
+  btn.classList.add("active"); AF[panel]=btn.dataset.f;
+  if(panel==="cl") filterCL(); else filterT50();
+}
+
+function filterCL(){
+  var q=document.getElementById("q-cl").value.toLowerCase(), f=AF.cl;
+  CATS.forEach(function(cat,ci){
+    var vis=0;
+    cat.items.forEach(function(item,ii){
+      var key="c"+ci+"_"+ii, r=document.getElementById("r"+key);
+      if(!r) return;
+      var s=myVote(key);
+      var show=(!q||item.item.toLowerCase().includes(q))&&(f==="all"||(f==="need"&&s==="need")||(f==="skip"&&s==="skip")||(f==="open"&&s==="open")||f===item.priority);
+      r.classList.toggle("hidden",!show); if(show) vis++;
+    });
+    var ce=document.getElementById("cat"+ci); if(ce) ce.style.display=vis===0?"none":"";
+    var cc=document.getElementById("cc"+ci); if(cc) cc.textContent=vis+"/"+cat.items.length;
+  });
+}
+
+function filterT50(){
+  var q=document.getElementById("q-t50").value.toLowerCase(), f=AF.t50;
+  T50.forEach(function(t){
+    var key="t"+t.num, c=document.getElementById("card"+key); if(!c) return;
+    var s=myVote(key);
+    var show=(!q||t.item.toLowerCase().includes(q)||t.cat.toLowerCase().includes(q))&&(f==="all"||(f==="need"&&s==="need")||(f==="skip"&&s==="skip")||(f==="open"&&s==="open"));
+    c.classList.toggle("hidden",!show);
+  });
+}
+
+function toggleCat(ci){ var c=document.getElementById("cat"+ci); if(c) c.classList.toggle("cat-collapsed"); }
+
+function showTab(name,btn){
+  document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("active");});
+  document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("active");});
+  var logP=document.getElementById("log-panel");
+  logP.style.display="none";
+  if(name==="log"){ logP.style.display="block"; loadLog(); }
+  else { document.getElementById("panel-"+name).classList.add("active"); }
+  btn.classList.add("active");
+}
+
+function loadLog(){
+  document.getElementById("log-box").textContent="Loading...";
+  fetch("/api/log").then(function(r){return r.json();}).then(function(d){
+    document.getElementById("log-box").textContent=d.lines.slice().reverse().join("") || "No activity yet.";
+  }).catch(function(){ document.getElementById("log-box").textContent="Error loading log."; });
+}
+
+function resetMine(){
+  if(!confirm("Reset all YOUR votes?")) return;
+  var keys=[];
+  CATS.forEach(function(cat,ci){cat.items.forEach(function(_,ii){keys.push("c"+ci+"_"+ii);});});
+  T50.forEach(function(t){keys.push("t"+t.num);});
+  keys.forEach(function(k){
+    if(votes[k] && votes[k][uid]){
+      delete votes[k][uid];
+      if(!Object.keys(votes[k]).length) delete votes[k];
+      sendVote(k,"open");
+    }
+  });
+  applyAll();
+}
+
+initLogin();
+</script>
+</body>
+</html>
